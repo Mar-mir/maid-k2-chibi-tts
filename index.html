@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Maid K2-3481 · chibi-tts Web</title>
+<meta name="description" content="Japanese text-to-speech with AI Maid K2-3481, running entirely in your browser.">
+<link rel="icon" href="icon.webp">
+<style>
+  :root { --bg:#fbf7f4; --card:#fff; --ink:#2b2230; --muted:#7a6f80; --accent:#c2477a; --accent2:#f3d5e2; --line:#eadfe6; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: Vazirmatn, Tahoma, "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif; background:var(--bg); color:var(--ink); line-height:1.7; }
+  main { max-width:760px; margin:0 auto; padding:28px 18px 60px; }
+  header { display:flex; gap:18px; align-items:center; margin-bottom:22px; }
+  header img { width:92px; height:92px; border-radius:22px; object-fit:cover; box-shadow:0 6px 20px rgba(194,71,122,.2); }
+  h1 { font-size:1.45rem; margin:0 0 4px; }
+  .sub { color:var(--muted); margin:0; font-size:.95rem; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:20px; margin-bottom:18px; }
+  textarea { width:100%; min-height:130px; padding:14px; border:1px solid var(--line); border-radius:12px; font-size:1.05rem; font-family:"Hiragino Sans","Noto Sans JP",sans-serif; direction:ltr; text-align:left; resize:vertical; }
+  .samples { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 4px; }
+  .samples button { border:1px solid var(--line); background:var(--accent2); color:var(--ink); border-radius:999px; padding:5px 12px; cursor:pointer; font:inherit; font-size:.85rem; }
+  .row { display:flex; flex-wrap:wrap; gap:16px; align-items:center; margin-top:14px; }
+  label { font-size:.92rem; color:var(--muted); }
+  select, input[type=range] { accent-color:var(--accent); }
+  select { padding:6px 10px; border-radius:10px; border:1px solid var(--line); font:inherit; background:#fff; }
+  #speak { background:var(--accent); color:#fff; border:0; border-radius:12px; padding:11px 26px; font:inherit; font-size:1.05rem; cursor:pointer; margin-inline-start:auto; }
+  #speak:disabled { opacity:.55; cursor:wait; }
+  .progress { height:4px; background:var(--line); border-radius:4px; overflow:hidden; margin-top:16px; }
+  #bar { height:100%; width:0; background:var(--accent); transition:width .2s; }
+  .status { font-size:.92rem; color:var(--muted); margin:10px 0 0; min-height:1.6em; }
+  .status.err { color:#b3261e; } .status.ok { color:#2e7d4f; }
+  audio { width:100%; margin-top:12px; }
+  #download { display:inline-block; margin-top:8px; color:var(--accent); }
+  .credit h2 { font-size:1.1rem; margin:0 0 8px; }
+  .credit a { color:var(--accent); }
+  .credit ul { padding-inline-start:20px; margin:8px 0; }
+  .hf { display:inline-flex; align-items:center; gap:8px; background:#fff4d6; border:1px solid #f1dc9a; color:#5a4300 !important; text-decoration:none; border-radius:12px; padding:9px 14px; font-weight:600; margin:6px 0 4px; direction:ltr; }
+  footer { color:var(--muted); font-size:.82rem; text-align:center; margin-top:26px; }
+  [dir=ltr] { unicode-bidi:isolate; }
+  .lang { position:fixed; top:14px; inset-inline-end:14px; display:flex; border:1px solid var(--line); border-radius:999px; overflow:hidden; background:#fff; z-index:5; }
+  .lang button { border:0; background:none; padding:6px 14px; font:inherit; font-size:.88rem; cursor:pointer; color:var(--muted); }
+  .lang button.on { background:var(--accent); color:#fff; }
+  header { padding-inline-end:110px; }
+</style>
+</head>
+<body>
+<div class="lang" role="group" aria-label="Language">
+  <button data-lang="en" class="on">English</button><button data-lang="fa">فارسی</button>
+</div>
+<main>
+  <header>
+    <img src="icon.webp" alt="AI Maid K2-3481">
+    <div>
+      <h1 data-i18n="title">AI Maid K2-3481 · Web Edition</h1>
+      <p class="sub" data-i18n-html="subtitle">Japanese text-to-speech with chibi-tts, running entirely in your browser. No text is sent to any server.</p>
+    </div>
+  </header>
+
+  <section class="card">
+    <textarea id="text" lang="ja" data-i18n-aria="textLabel" aria-label="Japanese text">おかえりなさい、ご主人さま！今日もお疲れさまでした。</textarea>
+    <div class="samples">
+      <button data-i18n="s1" data-sample="はじめまして、ご主人さま！AIメイドのK2-3481です。予定の管理も調べものも、私にお任せください！">Introduction</button>
+      <button data-i18n="s2" data-sample="おはようございます！現在時刻は7時30分です。今日の東京の気温は18度で、天気は雨です。">Good morning</button>
+      <button data-i18n="s3" data-sample="やった〜！テストでようやく満点取れた〜！めちゃくちゃ嬉しい…。">Excited</button>
+      <button data-i18n="s4" data-sample="ごめんね、今ちょっと風邪気味なんだよね…。元気になったらぜひご飯でも！">Under the weather</button>
+    </div>
+    <div class="row">
+      <label><span data-i18n="speed">Speed</span>: <input id="speed" type="range" min="0.7" max="1.4" step="0.05" value="1"> <span id="speedVal" dir="ltr">1.00</span></label>
+      <label><span data-i18n="model">Model</span>:
+        <select id="quant">
+          <option value="int4" selected>INT4 · 3.1 MB</option>
+          <option value="int8">INT8 · 5.1 MB</option>
+        </select>
+      </label>
+      <button id="speak" data-i18n="speak">Speak ▶</button>
+    </div>
+    <div class="progress"><div id="bar"></div></div>
+    <p id="status" class="status"></p>
+    <audio id="player" controls hidden></audio>
+    <a id="download" download="maid-k2-3481.wav" data-i18n="download" hidden>Download WAV</a>
+  </section>
+
+  <section class="card credit">
+    <h2 data-i18n="creditTitle">Creator &amp; model source</h2>
+    <p data-i18n-html="creditText">This voice model was created by <b dir="ltr">uezo</b> and published on Hugging Face. This page is only a web edition of that model; the weights load directly from the original repository.</p>
+    <a class="hf" href="https://huggingface.co/uezo/maid-k2-3481-chibi-tts" target="_blank" rel="noopener">🤗 huggingface.co/uezo/maid-k2-3481-chibi-tts</a>
+    <ul>
+      <li><span data-i18n="creator">Creator's profile</span>: <a href="https://huggingface.co/uezo" target="_blank" rel="noopener" dir="ltr">huggingface.co/uezo</a></li>
+      <li><span data-i18n="base">Base model</span>: <a href="https://huggingface.co/simulacra-inc/chibi-tts" target="_blank" rel="noopener" dir="ltr">simulacra-inc/chibi-tts</a> · <span data-i18n="reader">text reading by</span> <a href="https://huggingface.co/simulacra-inc/chibi-yomi" target="_blank" rel="noopener" dir="ltr">chibi-yomi</a></li>
+      <li><span data-i18n="runtime">Browser runtime</span>: <a href="https://github.com/simulacra-inc/chibi-runtime" target="_blank" rel="noopener" dir="ltr">chibi-runtime 0.6.0</a> (WebAssembly)</li>
+      <li><span data-i18n="license">License</span>: Apache-2.0 · <a href="licenses/maid-k2-3481-NOTICE.txt">NOTICE</a> · <a href="licenses/LICENSE-Apache-2.0.txt">LICENSE</a> · <a href="licenses/chibi-runtime-LICENSE.txt" data-i18n="rtLicense">chibi-runtime license</a></li>
+    </ul>
+    <p class="sub" data-i18n="ethics">The K2-3481 voice is synthetic and does not imitate any real person. Please don't use it to impersonate or mislead anyone.</p>
+  </section>
+
+  <footer data-i18n="footer">Requires a browser with WebAssembly SIMD (recent Chrome, Edge, Firefox or Safari). The first visit downloads about 10 MB, which the browser then keeps cached.</footer>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
